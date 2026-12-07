@@ -20,6 +20,7 @@ ORIGINAL_CELL_IDS = [
     "launchplan", "launch", "start", "verify", "testapi",
     "dashboard-title", "dashboard-start", "upload", "savecache",
     "opencode", "printconfig", "monitor-title", "monitor-six-hours",
+    "ollama-api-key-title", "ollama-api-key-show",
 ]
 
 
@@ -35,7 +36,7 @@ class OllamaKaggleTests(unittest.TestCase):
         sk._OLLAMA_TOTAL_OUTPUT_TOKENS = 0
 
     def test_notebook_has_20_cells_including_dashboard(self):
-        self.assertEqual(len(self.notebook["cells"]), 20)
+        self.assertEqual(len(self.notebook["cells"]), 22)
         self.assertEqual([c.get("id") for c in self.notebook["cells"]], ORIGINAL_CELL_IDS)
 
     def test_notebook_cell_types_and_order_are_preserved(self):
@@ -44,7 +45,7 @@ class OllamaKaggleTests(unittest.TestCase):
             ["markdown", "code", "markdown", "code", "markdown", "code",
              "markdown", "code", "markdown", "code", "markdown", "code",
              "markdown", "code", "markdown", "code", "markdown", "code",
-             "markdown", "code"],
+             "markdown", "code", "markdown", "code"],
         )
 
     def test_notebook_code_cells_parse(self):
