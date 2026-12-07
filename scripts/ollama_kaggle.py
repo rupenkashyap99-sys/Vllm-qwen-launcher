@@ -387,10 +387,11 @@ def run_plan(family,variant,context,vision,gpu_list,data_dir):
         "64k": 65536, "65536": 65536,
         "128k": 131072, "131072": 131072,
         "256k": 262144, "262144": 262144,
+        "512k": 524288, "524288": 524288,
     }
     context_key = str(context).strip().lower().replace(" ", "")
     if context_key not in context_aliases:
-        raise ValueError("CONTEXT must be one of: '64k', '128k', or '256k'.")
+        raise ValueError("CONTEXT must be one of: 64k, 128k, 256k, or 512k.")
     OLLAMA_CONTEXT = context_aliases[context_key]
     selection=configure_ollama_gpus(gpu_list)
     result={"engine":"Official Ollama","model":OLLAMA_SOURCE_MODEL,
@@ -871,7 +872,7 @@ def upload_runtime_cache(username,slug,env,force=False):
 def opencode_config_snippet(public_url,model_id=OLLAMA_SOURCE_MODEL):
     provider={"name":"DevZoneX Ollama","package":"@opencode/ai/providers/openai-compatible",
         "settings":{"baseURL":public_url.rstrip("/")+"/v1","apiKey":"{env:OLLAMA_API_KEY}","timeout":600000},
-        "models":{model_id:{"name":"Qwen3.6 35B-A3B Coding (256K daemon context)","modelID":model_id,
+        "models":{model_id:{"name":f"Qwen3.6 35B-A3B Coding ({OLLAMA_CONTEXT // 1024}K daemon context)","modelID":model_id,
             "capabilities":{"tools":True,"input":["text"],"output":["text"]},
             "limit":{"context":OLLAMA_CONTEXT,"output":4096}}}}
     return json.dumps({"$schema":"https://opencode.ai/config.json","model":"ollama-kaggle/"+model_id,
