@@ -17,9 +17,9 @@ NOTEBOOK = ROOT / "notebooks" / "Strata_Kaggle_Launcher.ipynb"
 SCRIPT = ROOT / "scripts" / "strata_kaggle.py"
 ORIGINAL_CELL_IDS = [
     "welcome", "config", "auth", "load", "restore", "cache", "plan",
-    "launchplan", "launch", "start", "verify", "testapi", "upload",
-    "savecache", "opencode", "printconfig", "monitor-title",
-    "monitor-six-hours", "monitor-note", None, None,
+    "launchplan", "launch", "start", "verify", "testapi",
+    "dashboard-title", "dashboard-start", "upload", "savecache",
+    "opencode", "printconfig", "monitor-title", "monitor-six-hours",
 ]
 
 
@@ -34,8 +34,8 @@ class OllamaKaggleTests(unittest.TestCase):
         sk._OLLAMA_LAST_GENERATION.clear()
         sk._OLLAMA_TOTAL_OUTPUT_TOKENS = 0
 
-    def test_notebook_has_exactly_21_original_cells(self):
-        self.assertEqual(len(self.notebook["cells"]), 21)
+    def test_notebook_has_20_cells_including_dashboard(self):
+        self.assertEqual(len(self.notebook["cells"]), 20)
         self.assertEqual([c.get("id") for c in self.notebook["cells"]], ORIGINAL_CELL_IDS)
 
     def test_notebook_cell_types_and_order_are_preserved(self):
@@ -44,7 +44,7 @@ class OllamaKaggleTests(unittest.TestCase):
             ["markdown", "code", "markdown", "code", "markdown", "code",
              "markdown", "code", "markdown", "code", "markdown", "code",
              "markdown", "code", "markdown", "code", "markdown", "code",
-             "markdown", "markdown", "code"],
+             "markdown", "code"],
         )
 
     def test_notebook_code_cells_parse(self):

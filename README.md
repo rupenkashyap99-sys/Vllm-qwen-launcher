@@ -41,9 +41,9 @@ Ollama automatically places layers across available GPUs; the old vLLM tensor-pa
 7. Rejects unauthenticated `/v1/*` requests at the gateway and strips Authorization before proxying to Ollama.
 8. Exposes only the gateway through Cloudflare Quick Tunnel (HTTP/2, IPv4).
 9. Verifies public authenticated inference and actual per-GPU Ollama runner allocations.
-10. Preserves the dashboard login, multi-turn chat, GPU telemetry and measured token/s display.
-11. Optionally uploads separate private model-store and runtime datasets.
-12. Prints an OpenCode provider configuration and provides a deliberate API-key retrieval cell.
+10. Builds and starts the browser dashboard on port 8081, exposed through the existing Cloudflare gateway at `/dashboard/` (no second tunnel).\n11. Preserves dashboard login, multi-turn chat, GPU telemetry and measured token/s display.
+12. Optionally uploads separate private model-store and runtime datasets.
+13. Prints an OpenCode provider configuration and provides a deliberate API-key retrieval cell.
 
 ## Kaggle setup
 
