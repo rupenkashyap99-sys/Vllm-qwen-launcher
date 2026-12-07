@@ -581,6 +581,50 @@ def _gateway_server(ollama_port=OLLAMA_PORT,gateway_port=GATEWAY_PORT):
                     if upstream is not None:
                         upstream.close()
                 return
+            # Serve the browser dashboard through this same Cloudflare tunnel.
+            if (path == "/dashboard" or path.startswith("/dashboard/")
+                    or path.startswith("/api/")):
+                if path == "/dashboard" or path.startswith("/dashboard/"):
+                    dashboard_path = self.path[len("/dashboard"):] or "/"
+                else:
+                    dashboard_path = self.path
+                if dashboard_path.startswith("?"):
+                    dashboard_path = "/" + dashboard_path
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length > 20 * 1024 * 1024:
+                    self.send_json(413, {"error": "Dashboard request too large"})
+                    return
+                body = self.rfile.read(length) if length else None
+                headers = {k: v for k, v in self.headers.items()
+                           if k.lower() not in ("host", "content-length", "connection", "transfer-encoding")}
+                headers["X-Forwarded-Prefix"] = "/dashboard"
+                upstream = None
+                try:
+                    upstream = requests.request(
+                        self.command, "http://127.0.0.1:8081" + dashboard_path,
+                        headers=headers, data=body, stream=True,
+                        timeout=(15, None), allow_redirects=False,
+                    )
+                    self.send_response(upstream.status_code)
+                    for k, v in upstream.headers.items():
+                        if k.lower() not in ("connection", "content-length", "transfer-encoding", "keep-alive"):
+                            self.send_header(k, v)
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    if self.command != "HEAD":
+                        for chunk in upstream.iter_content(65536):
+                            if chunk:
+                                self.wfile.write(chunk)
+                                self.wfile.flush()
+                except Exception as exc:
+                    try:
+                        self.send_json(502, {"error": {"message": "Dashboard upstream unavailable: " + str(exc)[:200]}})
+                    except Exception:
+                        pass
+                finally:
+                    if upstream is not None:
+                        upstream.close()
+                return
             if not path.startswith("/v1/"): self.send_json(404,{"error":"Not found"}); return
             auth=self.headers.get("Authorization",""); supplied=auth[7:] if auth.startswith("Bearer ") else ""
             if not supplied or not secrets.compare_digest(supplied,_read_key()):
